@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Privacy guard: NEVER commit personal chat logs, keys, mirrors, or review outputs
+all_keys.json
+config.json
+db_mirror/
+mirror/
+raw_messages.jsonl
+slices/
+*.jsonl
+*review-output*/
+*my-review*/
+*复盘报告*.md
+!examples/*.md

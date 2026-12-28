@@ -1,0 +1,14 @@
+# 第三方工具权属声明与致谢（NOTICE）
+
+本项目（`wechat-thought-review`）仅包含上层 Agent Skill 编排文档、只读镜像封装与定量切片脚本、以及思想演变复盘提示词体系。
+
+## 关于 `@canghe_ai/wechat-cli`
+
+- **权属声明**：本工作流所调用的本地微信聊天记录查询命令行工具 `@canghe_ai/wechat-cli`（`wechat-cli`）**并非本项目开发、修改或维护**，其全部知识产权与版权归原作者所有。
+- **原作者致谢**：特此向原作者 **苍何大佬** 表达由衷感谢，感谢他开源了如此稳定、易用、面向 AI/LLM 场景设计的本地微信 CLI 工具，让普通人也能在本地安全梳理自己的聊天记录。
+- **官方仓库**：https://github.com/freestylefly/wechat-cli
+- **npm 包地址**：https://www.npmjs.com/package/@canghe_ai/wechat-cli
+- **开源协议**：Apache-2.0 License
+- **分发边界**：本仓库**不包含、不打包、不二次分发** `wechat-cli` 的源码或二进制文件；所有用户均需按官方文档通过 npm 从上游自行安装。
+
+如果你觉得这套复盘工作流有用，请务必同时去苍何大佬的 [freestylefly/wechat-cli](https://github.com/freestylefly/wechat-cli) 仓库点一个 Star。
