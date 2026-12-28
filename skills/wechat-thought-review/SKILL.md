@@ -1,11 +1,12 @@
 ---
 name: wechat-thought-review
 description: >-
-  从本地微信聊天记录中安全提取、定量统计并生成「年度/阶段思想演变深度复盘报告」的全自动引导工作流。
+  从本地微信聊天记录（支持个人群聊、私聊好友、情侣/夫妻对话、家人群、同事与上下级沟通）中安全提取、定量统计
+  并生成「年度/阶段思想演变或关系沟通深度复盘报告」的全自动引导工作流。
   内置环境诊断、@canghe_ai/wechat-cli 安装与初始化引导、macOS 完全磁盘访问权限（TCC）排障、
-  只读数据库镜像防锁死同步、多群/多账号按月高信号切片脚本与反鸡汤复盘提示词库。
-  触发场景：用户要求提取微信聊天记录、同步最新微信消息、复盘自己在微信群的发言与思想变化、
-  做个人年度聊天记录复盘、配置 wechat-cli（常被口误记作 wxcli），或直接把本 Skill 文件夹交给 AI 要求照着跑。
+  只读数据库镜像防锁死同步、多会话/多账号/双人互动按月高信号切片脚本与反鸡汤复盘提示词库。
+  触发场景：用户要求提取微信聊天记录、复盘自己在微信群的发言与思想变化、复盘和伴侣/家人/同事/上下级的聊天记录与沟通模式、
+  做个人年度微信复盘、配置 wechat-cli（常被口误记作 wxcli），或直接把本 Skill 文件夹交给 AI 要求照着跑。
 ---
 
 # 微信发言与思想演变深度复盘（Agent 执行指南）
@@ -38,8 +39,12 @@ description: >-
 
 检查用户提问里是否已经明确以下 4 项；若缺失，用极简清单一次问清，不要分多轮碎问：
 
-1. **目标群聊或好友**：一个或多个（例如「主交流群 + 小圈子群」，支持多群前后场对照）。
-2. **目标账号**：自己的微信昵称、群内备注名、是否包含小号（若未说明默认匹配群里用户本人的主号与 `我`）。
+1. **复盘场景与目标会话**（支持两类核心模式，不限于微信群）：
+   - **模式 A｜个人思想演变**：一个或多个微信群（如核心大群 vs 小圈子群），聚焦“我自己”的发言轨迹、前后场反差与大号小号对照；
+   - **模式 B｜关系与沟通复盘**：私聊好友或家庭/工作小群（**情侣、夫妻、父母/家人群、挚友、同事、上下级**），保留双方或多人完整来回对话，洞察沟通密度、主动权、情绪触发点与隐性消耗。
+2. **发言人筛选方式**：
+   - 模式 A：确认自己的微信昵称、群内备注名、是否包含小号（默认匹配用户主号与 `我`）；
+   - 模式 B：**默认不传 `--account`**，保留对话双方或全部成员的完整上下文，由脚本自动按发言人统计发言占比、均长、深夜比例。
 3. **时间范围**：默认「今年 1 月 1 日至今」或用户指定的近 N 个月。
 4. **特殊路径判断**：如果用户说「我已经用别的工具导出了 `.txt` / `.csv` / `.jsonl`」，**跳过 Phase 1 和 Phase 2**，直接在 Phase 3 调用 `parse-txt` 子命令。
 
@@ -75,13 +80,17 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" sync --force
 
 若返回 `permission_denied`，回到 Phase 1 的 macOS TCC 分支处理。
 
-2. **检索目标会话与真实 `chatroom_id`**（避免群改名或重名匹配错群）：
+2. **检索目标会话与真实 ID**（私聊好友与群聊均可检索，群聊可加 `--groups-only`）：
 
 ```bash
+# 搜索全部会话（同时包含私聊好友与群聊，适合情侣/夫妻/同事/上下级/家人群）
+python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" discover --query "<好友备注或群名关键词>"
+
+# 仅搜索群聊
 python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" discover --groups-only --query "<群名关键词>"
 ```
 
-3. **检索群内目标成员昵称**（同时查清大号、小号、群备注名）：
+3. **如为群聊且只提取本人发言，检索群内目标成员昵称**（同时查清大号、小号、群备注名；私聊关系复盘可跳过此步）：
 
 ```bash
 python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" discover --chat "<上一步拿到的username>" --member-query "<用户昵称关键词>"
@@ -99,12 +108,22 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" discover --chat "<上一�
 
 ### 路线 A：从微信镜像直接提取（标准流程）
 
+**模式 A（个人群聊思想演变，过滤本人主号/小号）：**
 ```bash
 python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" extract \
   --chat "主群=<chatroom_id_1>" \
   --chat "副群=<chatroom_id_2>" \
   --account "大号=<主号昵称>,我" \
   --account "小号=<小号昵称>" \
+  --start-date "2026-01-01" \
+  --end-date "2026-12-31" \
+  --output-dir "./wechat-review-output"
+```
+
+**模式 B（情侣/夫妻/家人群/同事/上下级关系复盘，省略 `--account` 保留双方完整对话）：**
+```bash
+python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" extract \
+  --chat "对话对象=<好友username或家人群id>" \
   --start-date "2026-01-01" \
   --end-date "2026-12-31" \
   --output-dir "./wechat-review-output"
@@ -139,6 +158,8 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" parse-txt \
   按时间顺序逐窗口读取切片，每读完一个窗口把结构化证据笔记写入 `<output-dir>/notes_window_<k>.md`，再读下一窗口，防止单轮塞入过多原文导致遗忘和幻觉。
 - **若用户同时提供了大号+小号，或多群（大群 vs 小圈子）**：
   额外执行一次 `references/analysis-prompts.md` 中的**模板 B（人格与前后场对照器）**，挖掘不同面具下的真实自我。
+- **若用户选择的是模式 B（情侣/夫妻/家人群/同事/上下级关系对话复盘）**：
+  在 Phase 4–5 改用 `references/analysis-prompts.md` 中的**模板 E（关系与沟通模式深度复盘器）**，重点分析双方互动节律、高频冲突导火索、回避信号与“我自己这边可先调整的 3 个具体动作”，严禁站队拱火或替对方下道德判决。
 
 ---
 

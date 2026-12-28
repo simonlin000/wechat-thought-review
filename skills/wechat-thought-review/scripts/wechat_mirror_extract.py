@@ -633,7 +633,13 @@ def compute_quantitative_summary(
         },
         "hour_distribution": {f"{h:02d}": hour_hist.get(h, 0) for h in range(24)},
         "chats": {k: summarize_bucket(v) for k, v in sorted(by_chat.items())},
-        "accounts": {k: summarize_bucket(v) for k, v in sorted(by_account.items())},
+        "accounts": {
+            k: {
+                **summarize_bucket(v),
+                "share_pct": round(100.0 * len(v) / total, 1),
+            }
+            for k, v in sorted(by_account.items())
+        },
         "months": {m: summarize_bucket(by_month[m]) for m in sorted(by_month)},
         "themes_by_month": themes_by_month,
     }
@@ -685,15 +691,15 @@ def render_quant_markdown(summary: dict[str, Any], warnings: list[str] | None = 
 
     lines.extend(
         [
-            "## 3. 按账号/身份对比",
+            "## 3. 按账号/发言人对比（含双人私聊/群成员对照）",
             "",
-            "| 账号标签 | 总消息 | 纯文本 | 长消息数 | 长消息占比 | 均长(字) | 深夜(0-5点) | 深夜占比 |",
-            "|---|---:|---:|---:|---:|---:|---:|---:|",
+            "| 账号/发言人 | 总消息 | 发言占比 | 纯文本 | 长消息数 | 长消息占比 | 均长(字) | 深夜(0-5点) | 深夜占比 |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
         ]
     )
     for name, s in summary["accounts"].items():
         lines.append(
-            f"| {name} | {s['total']} | {s['pure_text']} | {s['long_messages']} | "
+            f"| {name} | {s['total']} | {s.get('share_pct', 0.0)}% | {s['pure_text']} | {s['long_messages']} | "
             f"{s['long_ratio_pct']}% | {s['avg_pure_len']} | {s['late_night_0_5']} | {s['late_night_pct']}% |"
         )
     lines.append("")

@@ -137,6 +137,20 @@ class TestWeChatMirrorExtract(unittest.TestCase):
             self.assertEqual(summary["total_messages"], 2)
             self.assertEqual(summary["overall"]["late_night_0_5"], 1)
 
+    def test_one_on_one_relationship_chat_without_account_filter(self) -> None:
+        raw_items = [
+            ("partner_dm", "2026-10-01 23:40", "我", "最近觉得我们每次聊到周末安排都容易卡壳，其实我只是想提前商量好，别临时变卦。"),
+            ("partner_dm", "2026-10-01 23:45", "对方", "嗯嗯好的，那下次提前说"),
+            ("partner_dm", "2026-10-02 01:10", "我", "刚刚翻了一下记录，发现我半夜情绪上来就容易说重话，明天冷静再聊。"),
+        ]
+        records = wme.build_records(raw_items, account_specs=[])
+        self.assertEqual(len(records), 3)
+        summary = wme.compute_quantitative_summary(records, themes=wme.DEFAULT_THEMES, long_threshold=30)
+        self.assertEqual(summary["accounts"]["我"]["total"], 2)
+        self.assertEqual(summary["accounts"]["我"]["share_pct"], 66.7)
+        self.assertEqual(summary["accounts"]["对方"]["total"], 1)
+        self.assertEqual(summary["accounts"]["对方"]["share_pct"], 33.3)
+
     def test_iter_months_spans_year_boundary(self) -> None:
         windows = wme.iter_months("2025-11-15", "2026-02-10")
         self.assertEqual([w[0] for w in windows], ["2025-11", "2025-12", "2026-01", "2026-02"])
