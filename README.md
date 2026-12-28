@@ -45,22 +45,22 @@
 
 ## 30 秒上手：直接扔给你的 AI 助手
 
-### 第一步：安装 Skill（任选一种）
+### 第一步：获取 Skill（任选一种）
 
-**方式 A：使用 `npx skills` 一键安装（推荐）**
+**方式 A：小白零命令行首选（Download ZIP）**
+点击本仓库右上角绿色按钮 **Code -> Download ZIP** 下载并解压，把文件夹直接拖进你的 AI 编程助手工作区，让它先读 `skills/wechat-thought-review/SKILL.md` 即可。
+
+**方式 B：使用 `npx skills` 一键安装（已装 Node.js 的开发者推荐）**
 ```bash
 npx skills add simonlin000/wechat-thought-review
 ```
 
-**方式 B：手动克隆到通用 Agent Skills 目录**
+**方式 C：手动克隆到通用 Agent Skills 目录**
 ```bash
 git clone https://github.com/simonlin000/wechat-thought-review.git
 cp -R wechat-thought-review/skills/wechat-thought-review ~/.agents/skills/wechat-thought-review
 # 如果使用 Claude Code，也可复制到 ~/.claude/skills/wechat-thought-review
 ```
-
-**方式 C：完全不安装，直接把本仓库路径或压缩包发给 AI**
-把下载好的文件夹放进当前对话工作区，让 AI 先读 `skills/wechat-thought-review/SKILL.md` 即可。
 
 ---
 
@@ -137,10 +137,11 @@ wechat-thought-review/
 
 ## 隐私、安全与合规边界
 
-- **本地闭环提取**：数据库镜像同步、解密查询、清洗和定量计算全部在你本机完成，脚本本身不发任何外部网络请求。
+- **本地闭环提取与零封号干扰**：数据库镜像同步、清洗和定量计算全部在你本机离线完成，脚本本身不发任何外部网络请求，也不向微信服务器发送任何包或执行自动发消息操作。镜像会占用与原微信数据库相当的磁盘空间，用完后可将 `~/.wechat-thought-review/mirror` 移至废纸篓释放空间。
+- **介质与场景边界**：脚本仅统计与分析文字消息，不解析语音与图片（若亲友习惯发语音/通话，请勿仅凭纯文字频次误判关系温度）。
 - **密钥零暴露**：脚本仅检查 `~/.wechat-cli/all_keys.json` 是否存在并以 `0600` 权限复制到隔离目录，绝不在终端或日志打印任何密钥字节。
 - **防误推 Git**：不仅本仓库 `.gitignore` 已屏蔽敏感文件，脚本也会在每次 `--output-dir` 下自动生成 `.gitignore` 忽略 `raw_messages.jsonl` 和 `slices/`。
-- **大模型传输须知**：当你把按月切片交给云端大模型阅读时，切片文本会经由你选择的模型服务商处理。如对隐私极度敏感，请改用本地大模型，或在喂给模型前自行脱敏人名和公司名。
+- **大模型传输须知**：当你把按月切片交给云端大模型阅读时，切片文本会经由你选择的模型服务商处理。涉及公司商业机密或高度私密的对话，请改用本地大模型，或先由本地脚本批量替换人名与公司名后再分析。
 - **合规使用**：本工具仅用于个人整理与复盘**自己本机合法留存的聊天记录**，严禁用于未经授权获取他人数据或任何违反法律法规的用途。
 
 ---

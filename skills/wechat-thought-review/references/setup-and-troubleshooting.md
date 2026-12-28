@@ -27,9 +27,13 @@ pip install wechat-cli
 wechat-cli --version
 ```
 
-安装完成后，确保桌面版微信处于打开并登录状态，执行初始化以提取本机数据库解密密钥：
+安装完成后，确保桌面版微信处于打开并登录状态，执行初始化以提取本机数据库解密密钥（macOS / Linux 通常需要 `sudo wechat-cli init`，具体系统与微信版本要求如 `WeChat <= 4.1.8.100` 请以原仓库 `huohuoer/wechat-cli` 最新 README 为准）：
 
 ```bash
+# macOS / Linux
+sudo wechat-cli init
+
+# Windows
 wechat-cli init
 ```
 
@@ -74,12 +78,14 @@ macOS 的 TCC（Transparency, Consent, and Control）沙盒机制保护微信容
 2. 在 `~/.wechat-thought-review/mirror/home/.wechat-cli/` 生成独立 `config.json` 指向镜像目录，并以 `0600` 权限复制 `all_keys.json`；
 3. 所有 `discover` / `extract` 命令强制设置隔离 `HOME` 与 `--config`，全程不触碰活微信目录。
 
-### 如何同步刚发的新消息？
-默认 30 分钟内会复用已有镜像；如果刚在微信群聊完天想马上同步最新数据，传 `--force`（或 `extract --force-sync`）：
+### 如何同步刚发的新消息与释放磁盘空间？
+默认 30 分钟内会复用已有镜像；如果刚在微信聊完天想马上同步最新数据，传 `--force`（或 `extract --force-sync`）：
 
 ```bash
 python3 scripts/wechat_mirror_extract.py sync --force
 ```
+
+注意：只读镜像会复制一份与原微信 `db_storage` 体积相当的副本（通常为数百 MB 至数 GB）。全程仅离线读取本机副本，不向微信服务器发请求；复盘结束后若不再需要，可直接将 `~/.wechat-thought-review/mirror` 移至废纸篓释放空间。另请注意，提取脚本仅统计与分析文字消息，不解析语音与图片内容。
 
 ---
 

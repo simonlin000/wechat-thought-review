@@ -28,7 +28,7 @@ description: >-
 1. **绝不直连活微信数据库查询**：永远通过 `scripts/wechat_mirror_extract.py sync` 把加密数据库只读镜像到隔离目录后再查询，避免与运行中的微信客户端争抢锁或损坏数据。
 2. **绝不泄露密钥与隐私**：
    - 严禁读取、打印、总结或外发 `~/.wechat-cli/all_keys.json` 的任何内容；
-   - 原始聊天记录 `raw_messages.jsonl` 与切片目录 `slices/` 仅限本地分析，严禁推送到 Git 仓库、网盘或外部 API。
+   - 提取、镜像同步与定量计算全部在本机离线完成，严禁将 `raw_messages.jsonl` 或 `slices/` 推送到 Git 仓库、网盘或未知第三方服务；仅在用户确认后将其送入用户主动选用的模型进行分析（如涉及公司商业机密或极度私密对话，先用本地脚本批量脱敏人名/公司名或改用本地模型）。
 3. **绝不脑补缺失数据**：新电脑本地数据库往往只保留首次登录之后的记录。一切结论必须以脚本输出的 `observed_span`（真实最早/最晚时间戳）为边界，严禁对无数据月份编造走势。
 4. **绝不硬塞全量原始日志进上下文**：聊天记录动辄数千上万条，必须严格走「Python 定量统计 + 按月高信号切片 -> 分阶段阅读 -> 汇总成文」两段式漏斗。
 5. **反鸡汤、反汇报腔**：复盘报告面向用户本人私下照镜子，不是公开自我表扬稿。每条核心判断必须绑定具体日期的原话引文和定量指标，敢于指出言行反差、盲点与自欺。
@@ -65,7 +65,7 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" doctor
 | `ready_to_sync == true` | 直接进入 **Phase 2**。 |
 | `node_installed == false` | 告知用户需先安装 Node.js（>=14），提供 `brew install node` 或官网下载链接，等待用户完成后重跑 `doctor`。 |
 | `wechat_cli_installed == false` | 说明我们将安装苍何大佬开源的底层工具（若用户口误说 `wxcli`，礼貌澄清正确名称），征得同意后执行安装：macOS arm64 优先 `npm install -g @canghe_ai/wechat-cli`，Windows / Linux / Intel Mac 优先 `pip install wechat-cli`（要求 Python >= 3.10）。 |
-| `config_exists == false` 或 `keys_file_exists == false` | 提示用户确保桌面版微信已打开并登录，随后运行 `wechat-cli init` 提取本地解密密钥；详细排错参见 `references/setup-and-troubleshooting.md`。完成后重跑 `doctor`。 |
+| `config_exists == false` 或 `keys_file_exists == false` | 提示用户确保桌面版微信已打开并登录，随后运行 `wechat-cli init`（macOS / Linux 通常需 `sudo wechat-cli init`，并留意上游 `huohuoer/wechat-cli` 标注的桌面微信版本上限如 `WeChat <= 4.1.8.100`）；详细排错参见 `references/setup-and-troubleshooting.md`。完成后重跑 `doctor`。 |
 | `db_dir_readable == false` 且 `os == "Darwin"` 且 `db_dir_status` 含 `permission_denied` | **命中 macOS TCC 容器保护**。立刻执行 `python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" doctor --open-fda` 为用户打开「系统设置 -> 隐私与安全性 -> 完全磁盘访问权限」，明确告知用户开启当前运行你的应用（如 Antigravity / Cursor / Terminal / iTerm2）开关，并提醒系统可能提示重启应用。**在此暂停，等待用户回复「好了」再继续**。切勿徒劳尝试 `sudo`（macOS TCC 对 `root` 同样拦截）。 |
 
 ---
@@ -144,7 +144,7 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" parse-txt \
 执行完后检查标准输出的 JSON 清单，并阅读 `<output-dir>/quant_summary.md`：
 1. 检查 `warnings` 列表：若某月触发 `--month-limit` 截断告警，说明该群当月极其活跃，调大 `--month-limit 60000` 重跑。
 2. 记下 `observed_span` 的真实起止日期（如实际从 7 月开始，则在最终报告开篇显著标注「本机可观测范围」）。
-3. 检查 `slices/` 目录生成了哪些 `month_YYYY-MM.txt` 切片及字符规模。
+3. 检查 `slices/` 目录生成了哪些 `month_YYYY-MM.txt` 切片及字符规模；向用户诚实说明脚本仅统计与分析文字消息，不解析语音与图片内容。
 
 ---
 
@@ -159,7 +159,7 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" parse-txt \
 - **若用户同时提供了大号+小号，或多群（大群 vs 小圈子）**：
   额外执行一次 `references/analysis-prompts.md` 中的**模板 B（人格与前后场对照器）**，挖掘不同面具下的真实自我。
 - **若用户选择的是模式 B（情侣/夫妻/家人群/同事/上下级关系对话复盘）**：
-  在 Phase 4–5 改用 `references/analysis-prompts.md` 中的**模板 E（关系与沟通模式深度复盘器）**，重点分析双方互动节律、高频冲突导火索、回避信号与“我自己这边可先调整的 3 个具体动作”，严禁站队拱火或替对方下道德判决。
+  在 Phase 4–5 改用 `references/analysis-prompts.md` 中的**模板 E（关系与沟通模式深度复盘器）**，重点分析双方互动节律、高频冲突导火索、回避信号与“我自己这边可先调整的 4 个具体沟通动作”，严禁站队拱火或替对方下道德判决，并提醒用户注意语音/通话等非文字媒介可能造成的统计偏差。
 
 ---
 
@@ -171,4 +171,4 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" parse-txt \
 - [ ] **数据诚实**：开篇明示实际观测时间跨度、样本总量、涵盖的群与账号，未对无记录月份做任何推测。
 - [ ] **证据锚定**：每个阶段判断、每个盲点解剖至少附带 2 条带 `[YYYY-MM-DD HH:MM]` 时间戳的真实原话（尽量保留用户本人的原汁原味语气，不替用户润色成书面腔）。
 - [ ] **有痛感、无鸡汤**：对照 `references/analysis-prompts.md` 末尾的反 AI 腔红线清单，删掉「双向奔赴、认知跃迁、破局、赋能、长期主义」等廉价套话，确保「盲点与言行反差」和「给下一年的 5 条不讨喜提醒」能扎中真实习惯。
-- [ ] **隐私收口**：在回复末尾明确告知用户——所有原始聊天记录与数据库镜像均仅存在本机路径，已附带 `.gitignore` 防误提交；若后续不再需要同步，可直接手动删除 `~/.wechat-thought-review/mirror` 和 `raw_messages.jsonl`。
+- [ ] **隐私与空间收口**：在回复末尾明确告知用户——所有原始聊天记录与数据库镜像均仅存在本机路径，已附带 `.gitignore` 防误提交；镜像目录会占用与原微信本地数据相当的磁盘空间，若后续不再需要同步，可将 `~/.wechat-thought-review/mirror` 与 `raw_messages.jsonl` 移至废纸篓释放空间。
