@@ -12,7 +12,7 @@ description: >-
 
 本 Skill 面向 AI 编程助手（Antigravity、Claude Code、Codex、Cursor、OpenClaw 等）。当你接到用户的微信聊天记录提取或年度/阶段思想复盘请求时，**严格按以下 6 个阶段顺序执行**，不要跳步，不要手写临时正则替代内置脚本。
 
-> 权属声明与致谢：本工作流调用的底层工具 `@canghe_ai/wechat-cli`（`wechat-cli`）**并非本项目开发**，其版权与开源维护归原作者 **苍何大佬** 所有（https://github.com/freestylefly/wechat-cli ，Apache-2.0 License）。特此向苍何大佬表达感谢；本 Skill 仅提供上层安全只读镜像封装、权限引导、定量切片与思想复盘提示词流程。
+> 权属声明与致谢：本工作流调用的底层工具 `@canghe_ai/wechat-cli`（`wechat-cli`）**并非本项目开发**，其版权与开源维护归原作者 **苍何大佬** 所有（https://github.com/huohuoer/wechat-cli ，Apache-2.0 License）。特此向苍何大佬表达感谢；本 Skill 仅提供上层安全只读镜像封装、权限引导、定量切片与思想复盘提示词流程。
 
 脚本位置：`scripts/wechat_mirror_extract.py`（纯 Python 3.10+ 标准库，零第三方依赖）。
 配套参考文档：
@@ -59,7 +59,7 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" doctor
 |---|---|
 | `ready_to_sync == true` | 直接进入 **Phase 2**。 |
 | `node_installed == false` | 告知用户需先安装 Node.js（>=14），提供 `brew install node` 或官网下载链接，等待用户完成后重跑 `doctor`。 |
-| `wechat_cli_installed == false` | 说明我们将安装开源工具 `@canghe_ai/wechat-cli`（若用户口误说 `wxcli`，礼貌澄清正确包名），征得同意后执行 `npm install -g @canghe_ai/wechat-cli`。 |
+| `wechat_cli_installed == false` | 说明我们将安装苍何大佬开源的底层工具（若用户口误说 `wxcli`，礼貌澄清正确名称），征得同意后执行安装：macOS arm64 优先 `npm install -g @canghe_ai/wechat-cli`，Windows / Linux / Intel Mac 优先 `pip install wechat-cli`（要求 Python >= 3.10）。 |
 | `config_exists == false` 或 `keys_file_exists == false` | 提示用户确保桌面版微信已打开并登录，随后运行 `wechat-cli init` 提取本地解密密钥；详细排错参见 `references/setup-and-troubleshooting.md`。完成后重跑 `doctor`。 |
 | `db_dir_readable == false` 且 `os == "Darwin"` 且 `db_dir_status` 含 `permission_denied` | **命中 macOS TCC 容器保护**。立刻执行 `python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" doctor --open-fda` 为用户打开「系统设置 -> 隐私与安全性 -> 完全磁盘访问权限」，明确告知用户开启当前运行你的应用（如 Antigravity / Cursor / Terminal / iTerm2）开关，并提醒系统可能提示重启应用。**在此暂停，等待用户回复「好了」再继续**。切勿徒劳尝试 `sudo`（macOS TCC 对 `root` 同样拦截）。 |
 

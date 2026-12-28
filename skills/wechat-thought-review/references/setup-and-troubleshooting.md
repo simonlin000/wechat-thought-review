@@ -13,12 +13,17 @@
 
 ### 安装 `wechat-cli`
 
-> 权属声明与致谢：`@canghe_ai/wechat-cli` **并非本项目开发**，而是由原作者 **苍何大佬** 开源的独立项目（仓库：https://github.com/freestylefly/wechat-cli ，Apache-2.0 协议）。感谢苍何大佬的开源贡献，本项目仅在其基础上提供只读镜像封装与上层复盘工作流。
+> 权属声明与致谢：`@canghe_ai/wechat-cli` **并非本项目开发**，而是由原作者 **苍何大佬** 开源的独立项目（仓库：https://github.com/huohuoer/wechat-cli ，Apache-2.0 协议）。感谢苍何大佬的开源贡献，本项目仅在其基础上提供只读镜像封装与上层复盘工作流。
 >
 > 常见误记：很多人会把它记成 `wxcli`，实际 npm 包名为 `@canghe_ai/wechat-cli`，安装后的命令名是 `wechat-cli`。
 
 ```bash
+# macOS Apple Silicon (arm64) 推荐 npm 全局安装
 npm install -g @canghe_ai/wechat-cli
+
+# Windows / Linux / Intel Mac 推荐 pip 安装（要求 Python >= 3.10）
+pip install wechat-cli
+
 wechat-cli --version
 ```
 
@@ -92,11 +97,11 @@ python3 scripts/wechat_mirror_extract.py sync --force
 ## 5. Windows 与 Linux 注意事项
 
 - **Windows**：
-  - 支持 `@canghe_ai/wechat-cli` 的 `win32-x64` 预编译包；
+  - 推荐使用 `pip install wechat-cli`（要求 Python >= 3.10；原仓库 npm 包当前默认仅提供 macOS arm64 预编译二进制）；
   - `sync` 会优先调用系统自带的 `robocopy /MIR`（不可用时自动退回 Python `shutil.copytree`）；
   - 若 PowerShell 中文编码异常，先执行 `chcp 65001` 并设置 `$env:PYTHONUTF8=1`。
 - **Linux**：
-  - 支持 `linux-x64` / `linux-arm64`；
+  - 推荐使用 `pip install wechat-cli`（要求 Python >= 3.10）；
   - 若使用 Flatpak/Wine 运行微信，可在 `wechat-cli init --db-dir <路径>` 手动指定数据库路径。
 
 ---

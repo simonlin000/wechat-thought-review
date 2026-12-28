@@ -4,7 +4,7 @@
 
 这是一套专为 **AI 编程助手（Antigravity / Claude Code / Codex / Cursor / OpenClaw 等）** 打造的开源 Agent Skill 与本地工具链。你不需要懂命令行，只需要把这个 Skill 交给你的 AI 助手，它就会一步步引导你完成环境检查、macOS 权限授权、只读镜像同步、多群/多账号定量切片，并用反鸡汤提示词帮你照出一整年真实的认知拐点与言行反差。
 
-> **重要权属声明与致谢**：本工作流底层调用的微信本地查询工具 [`@canghe_ai/wechat-cli`](https://github.com/freestylefly/wechat-cli) **并非本项目开发**，其版权与维护归原作者 **苍何大佬** 所有（Apache-2.0 协议）。本项目不打包、不修改其二进制文件，仅作为上层开源 Skill、只读镜像安全封装、定量切片脚本与复盘提示词工作流。特此向苍何大佬表达诚挚感谢，强烈建议大家顺手去原仓库点个 Star：[github.com/freestylefly/wechat-cli](https://github.com/freestylefly/wechat-cli)。
+> **重要权属声明与致谢**：本工作流底层调用的微信本地查询工具 [`@canghe_ai/wechat-cli`](https://github.com/huohuoer/wechat-cli) **并非本项目开发**，其版权与维护归原作者 **苍何大佬** 所有（Apache-2.0 协议）。本项目不打包、不修改其二进制文件，仅作为上层开源 Skill、只读镜像安全封装、定量切片脚本与复盘提示词工作流。特此向苍何大佬表达诚挚感谢，强烈建议大家顺手去原仓库点个 Star：[github.com/huohuoer/wechat-cli](https://github.com/huohuoer/wechat-cli)。
 
 ---
 
@@ -79,7 +79,7 @@ cp -R wechat-thought-review/skills/wechat-thought-review ~/.agents/skills/wechat
 
 ## 开发者命令行速查（不依赖 AI 也能独立运行）
 
-前置环境：Python 3.10+（零第三方依赖），Node.js 14+，先安装苍何大佬开源的底层工具 `npm install -g @canghe_ai/wechat-cli`。
+前置环境：Python 3.10+（零第三方依赖），先安装苍何大佬开源的底层工具：macOS Apple Silicon 推荐 `npm install -g @canghe_ai/wechat-cli`（需 Node.js 14+），Windows / Linux / Intel Mac 推荐 `pip install wechat-cli`。
 
 ```bash
 # 1. 环境与权限诊断（macOS 若被 TCC 拦截自动打开系统完全磁盘访问设置页）
@@ -144,5 +144,5 @@ wechat-thought-review/
 
 ## 致谢（Credits）
 
-- **[@canghe_ai/wechat-cli](https://github.com/freestylefly/wechat-cli)**（Apache-2.0 License）：再次郑重感谢原作者 **苍何大佬**！本项目底层微信数据读取完全依托苍何大佬开源的 `wechat-cli`，没有他的出色工作就没有这套复盘流程。请大家多多支持原项目。
+- **[@canghe_ai/wechat-cli](https://github.com/huohuoer/wechat-cli)**（Apache-2.0 License）：再次郑重感谢原作者 **苍何大佬**！本项目底层微信数据读取完全依托苍何大佬开源的 `wechat-cli`，没有他的出色工作就没有这套复盘流程。请大家多多支持原项目。
 - 欢迎提 Issue 反馈各平台（macOS / Windows / Linux）与不同 AI 客户端的实测踩坑，一起把普通人上手的摩擦力压到最低。
