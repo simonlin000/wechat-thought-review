@@ -50,7 +50,10 @@ python3 "<SKILL_DIR>/scripts/wechat_media_export.py" media-doctor
   - 本工具内置了基于 `zhuobichen/weflow-cli`（MIT License）公开思路的安全增量扫描命令，直接用文件头 16 字节 `salt` 反推 32 字节掩码并用首页 AES-256-CBC 验真，自动先备份原 `all_keys.json` 再只增不删合入：
     ```bash
     # 前提：桌面微信处于已登录状态，且已在任意聊天点播过 1 条语音（确保 media_0.db 在内存中）
-    # 如 macOS 开启了 SIP，需先为微信应用补签 com.apple.security.get-task-allow（不影响原密钥）
+    # 重要防坑：如 macOS 开启了 SIP 需要补签 com.apple.security.get-task-allow，
+    # 请务必用 APFS 零空间副本操作（cp -cR /Applications/WeChat.app /tmp/WeChat-Debug.app），
+    # 切勿原地重签正式版 /Applications/WeChat.app，否则会导致 macOS 录屏截图与自动登录权限失效！
+    # 取完密钥后直接删除临时副本，日常继续使用原厂签名的正式版微信。
     python3 "<SKILL_DIR>/scripts/wechat_media_export.py" scan-keys-macos --gui-auth
     ```
   - 跑完重跑 `media-doctor`，看到 `"media_voice_db_key_present": true` 即可完整导出全部语音并离线转文字。
