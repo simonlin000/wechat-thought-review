@@ -12,3 +12,10 @@
 - **分发边界**：本仓库**不包含、不打包、不二次分发** `wechat-cli` 的源码或二进制文件；所有用户均需按官方文档通过 npm 从上游自行安装。
 
 如果你觉得这套复盘工作流有用，请务必同时去苍何大佬的 [huohuoer/wechat-cli](https://github.com/huohuoer/wechat-cli) 仓库点一个 Star。
+
+## 关于 `zhuobichen/weflow-cli`（v2.0 macOS 4.1.9–4.2.x 掩码反推取钥算法致谢）
+
+- **算法来源与致谢**：本仓库 v2.0 在 `scripts/wechat_media_export.py` 中新增的 `scan-keys-macos` 子命令（针对 macOS 微信 `4.1.9–4.2.x` 通过文件头 16 字节 salt 反推 32 字节周期 XOR 掩码恢复 SQLCipher 密钥），其核心数学思路源自开源项目 [`zhuobichen/weflow-cli`](https://github.com/zhuobichen/weflow-cli)（MIT License）。特此向作者及社区贡献者表达诚挚感谢！
+- **官方仓库**：https://github.com/zhuobichen/weflow-cli
+- **开源协议**：MIT License
+- **补充推荐**：如果你更偏好双击启动的桌面图形化微信导出工具，也可以关注高星开源项目 [hicccc77/WeFlow](https://github.com/hicccc77/WeFlow)。

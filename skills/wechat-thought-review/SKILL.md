@@ -2,10 +2,12 @@
 name: wechat-thought-review
 description: >-
   从本地微信聊天记录（支持个人群聊、私聊好友、情侣/夫妻对话、家人群、同事与上下级沟通）中安全提取、定量统计
-  并生成「年度/阶段思想演变或关系沟通深度复盘报告」的全自动引导工作流。
+  并生成「年度/阶段思想演变或关系沟通深度复盘报告」的全自动引导工作流；v2.0 新增全模态图片高清解密（含 V2 `.dat` 与高清 `wxgf`）、
+  语音条导出与本地离线转写、零成本 macOS Apple Vision 截图 OCR 及离线交互式回忆相册 `timeline.html`。
   内置环境诊断、@canghe_ai/wechat-cli 安装与初始化引导、macOS 完全磁盘访问权限（TCC）排障、
   只读数据库镜像防锁死同步、多会话/多账号/双人互动按月高信号切片脚本与反鸡汤复盘提示词库。
-  触发场景：用户要求提取微信聊天记录、复盘自己在微信群的发言与思想变化、复盘和伴侣/家人/同事/上下级的聊天记录与沟通模式、
+  触发场景：用户要求提取微信聊天记录、导出微信图片或语音条、把语音转文字做复盘、生成聊天回忆相册、
+  复盘自己在微信群的发言与思想变化、复盘和伴侣/家人/同事/上下级的聊天记录与沟通模式、
   做个人年度微信复盘、配置 wechat-cli（常被口误记作 wxcli），或直接把本 Skill 文件夹交给 AI 要求照着跑。
 ---
 
@@ -15,9 +17,12 @@ description: >-
 
 > 权属声明与致谢：本工作流调用的底层工具 `@canghe_ai/wechat-cli`（`wechat-cli`）**并非本项目开发**，其版权与开源维护归原作者 **苍何大佬** 所有（https://github.com/huohuoer/wechat-cli ，Apache-2.0 License）。特此向苍何大佬表达感谢；本 Skill 仅提供上层安全只读镜像封装、权限引导、定量切片与思想复盘提示词流程。
 
-脚本位置：`scripts/wechat_mirror_extract.py`（纯 Python 3.10+ 标准库，零第三方依赖）。
+脚本位置：
+- 核心文本提取与定量切片：`scripts/wechat_mirror_extract.py`（纯 Python 3.10+ 标准库，零第三方依赖）。
+- 全模态图片/语音导出、本地 OCR/ASR 与离线相册（v2.0 按需启用）：`scripts/wechat_media_export.py`（可选依赖 `pycryptodome`、`zstandard`、`ffmpeg`、`pilk`）。
 配套参考文档：
 - 环境配置与常见故障排障：`references/setup-and-troubleshooting.md`
+- 全模态图片/语音导出、OCR 与回忆相册指南：`references/media-export-guide.md`
 - 分阶段阅读与反鸡汤报告提示词库：`references/analysis-prompts.md`
 - 可自定义行业主题词典模板：`references/themes-example.json`
 
@@ -144,7 +149,40 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" parse-txt \
 执行完后检查标准输出的 JSON 清单，并阅读 `<output-dir>/quant_summary.md`：
 1. 检查 `warnings` 列表：若某月触发 `--month-limit` 截断告警，说明该群当月极其活跃，调大 `--month-limit 60000` 重跑。
 2. 记下 `observed_span` 的真实起止日期（如实际从 7 月开始，则在最终报告开篇显著标注「本机可观测范围」）。
-3. 检查 `slices/` 目录生成了哪些 `month_YYYY-MM.txt` 切片及字符规模；向用户诚实说明脚本仅统计与分析文字消息，不解析语音与图片内容。
+3. 检查 `slices/` 目录生成了哪些 `month_YYYY-MM.txt` 切片及字符规模。若用户仅做纯文本复盘，直接进入 Phase 4；若用户明确希望**同时导出图片、语音条、离线语音转写、截图 OCR 或离线回忆相册 `timeline.html`**，继续执行下方 **Phase 3B**。
+
+---
+
+## Phase 3B（可选）：全模态升级——导出高清图片、语音条转写、截图 OCR 与离线回忆相册
+
+当用户提出「把语音条也导出来 / 顺便存下这一年的图片 / 帮我把语音转文字和截图文字也算进复盘 / 做一个可点击回看的回忆相册」时执行本阶段（详细原理与排障见 `references/media-export-guide.md`）：
+
+1. **运行全模态就绪诊断**：
+```bash
+python3 "<SKILL_DIR>/scripts/wechat_media_export.py" media-doctor
+```
+   - 若缺 `pycryptodome` / `zstandard` / `ffmpeg`，征得用户同意后按 `next_actions` 安装；
+   - **语音库密钥补齐与防覆盖铁律**：若 `media_voice_db_key_present == false`：
+     - **严禁在新版微信上盲目跑 `sudo wechat-cli init --force`**（微信 `>= 4.1.9` 会返回 `0 个密钥` 并清空已有密钥文件）；
+     - **macOS 微信 `4.1.9–4.2.x` 首选安全增量命令**：在微信已登录并确保打开过语音库后，运行 `python3 "<SKILL_DIR>/scripts/wechat_media_export.py" scan-keys-macos --gui-auth`（基于 32 字节周期 XOR 掩码反推，自动先备份 `all_keys.json` 再只增不删合入缺失密钥，详见 `references/media-export-guide.md`）；
+     - 若为微信 `<= 4.1.8.100`，先备份 `all_keys.json` 再点播 1 条语音并运行 `sudo wechat-cli init --force`；若用户只要高清图片与 OCR，直接加 `--no-voices` 跳过。
+   - 若 `silk_decoder == null`，告知用户安装 `pip install pilk` 可将微信语音直接转为 `.mp3` 播放与转写（不装也会保留原始 `.silk`）。
+
+2. **在同一输出目录执行全模态导出与自动合流**：
+```bash
+python3 "<SKILL_DIR>/scripts/wechat_media_export.py" export-media \
+  --chat "对话对象=<chat_username_or_chatroom_id>" \
+  --start-date "2026-01-01" \
+  --end-date "2026-12-31" \
+  --output-dir "./wechat-review-output" \
+  --ocr auto \
+  --transcribe auto \
+  --max-images 300 \
+  --max-voices 300
+```
+   - 模式 A（个人群聊复盘）传入与 Phase 3 相同的 `--account` 参数；模式 B（情侣/夫妻/家人/同事双人复盘）省略 `--account` 保留双方完整图片与语音。
+   - 完成后会生成受 `.gitignore` 自动保护的 `images/`、`voices/`、`media_manifest.jsonl`、`slices_multimodal/month_YYYY-MM.txt`（已按时间线融合文字 + `[语音 Xs 转写]` + `[图片OCR]`）以及可直接用浏览器双击打开的离线记忆时间轴 **`timeline.html`**。
+   - **进入 Phase 4 时，改用 `slices_multimodal/month_YYYY-MM.txt` 替代纯文本 `slices/`**，让分析把语音里的真实语气和截图里的信息一并纳入。
 
 ---
 
@@ -171,4 +209,4 @@ python3 "<SKILL_DIR>/scripts/wechat_mirror_extract.py" parse-txt \
 - [ ] **数据诚实**：开篇明示实际观测时间跨度、样本总量、涵盖的群与账号，未对无记录月份做任何推测。
 - [ ] **证据锚定**：每个阶段判断、每个盲点解剖至少附带 2 条带 `[YYYY-MM-DD HH:MM]` 时间戳的真实原话（尽量保留用户本人的原汁原味语气，不替用户润色成书面腔）。
 - [ ] **有痛感、无鸡汤**：对照 `references/analysis-prompts.md` 末尾的反 AI 腔红线清单，删掉「双向奔赴、认知跃迁、破局、赋能、长期主义」等廉价套话，确保「盲点与言行反差」和「给下一年的 5 条不讨喜提醒」能扎中真实习惯。
-- [ ] **隐私与空间收口**：在回复末尾明确告知用户——所有原始聊天记录与数据库镜像均仅存在本机路径，已附带 `.gitignore` 防误提交；镜像目录会占用与原微信本地数据相当的磁盘空间，若后续不再需要同步，可将 `~/.wechat-thought-review/mirror` 与 `raw_messages.jsonl` 移至废纸篓释放空间。
+- [ ] **隐私与空间收口**：在回复末尾明确告知用户——所有原始聊天记录、解密图片/语音、离线相册 `timeline.html` 与数据库镜像均仅存在本机路径，已自动写入 `.gitignore` 防误提交；镜像目录会占用与原微信本地数据相当的磁盘空间，若后续不再需要同步，可将 `~/.wechat-thought-review/mirror` 与 `raw_messages.jsonl` 移至废纸篓释放空间。

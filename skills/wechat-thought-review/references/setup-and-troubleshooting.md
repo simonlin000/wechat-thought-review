@@ -85,7 +85,7 @@ macOS 的 TCC（Transparency, Consent, and Control）沙盒机制保护微信容
 python3 scripts/wechat_mirror_extract.py sync --force
 ```
 
-注意：只读镜像会复制一份与原微信 `db_storage` 体积相当的副本（通常为数百 MB 至数 GB）。全程仅离线读取本机副本，不向微信服务器发请求；复盘结束后若不再需要，可直接将 `~/.wechat-thought-review/mirror` 移至废纸篓释放空间。另请注意，提取脚本仅统计与分析文字消息，不解析语音与图片内容。
+注意：只读镜像会复制一份与原微信 `db_storage` 体积相当的副本（通常为数百 MB 至数 GB）。全程仅离线读取本机副本，不向微信服务器发请求；复盘结束后若不再需要，可直接将 `~/.wechat-thought-review/mirror` 移至废纸篓释放空间。核心文本提取脚本 `wechat_mirror_extract.py` 默认专注文字消息；如需同时导出图片、语音条、离线转写、截图 OCR 与离线回忆相册，请参阅 `references/media-export-guide.md`。
 
 ---
 
